@@ -15,6 +15,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Verify website bundle exists
         run: test -s app/src/main/assets/www/index.html
+      - name: Prepare Golden Mask launcher icon
+        run: |
+          mkdir -p app/src/main/res/drawable
+          base64 --decode app/src/main/assets/logo_icon.jpg.b64 > app/src/main/res/drawable/ic_launcher.jpg
+          test -s app/src/main/res/drawable/ic_launcher.jpg
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
