@@ -1,0 +1,1 @@
+The production Golden Mask HTML bundle must be placed here as index.html with all required local assets. The CI workflow intentionally stops if index.html is missing; it must not produce a placeholder APK.
