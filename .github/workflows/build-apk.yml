@@ -19,18 +19,24 @@ jobs:
           from pathlib import Path
           p = Path("app/src/main/assets/www/index.html")
           s = p.read_text(encoding="utf-8")
-          old_date = "  Date.UTC(2026,11,22,21,0,0), // 23 Dec 00:00 Moscow: first two nominations\\n"
-          old_fn = "function gmNominationOpenAt(index){return GM_VOTING_SCHEDULE[Math.floor(index/2)] ?? Infinity;}\\nfunction gmNominationIsOpen(index,now=Date.now()){return now>=gmNominationOpenAt(index);}"
-          new_fn = "function gmNominationOpenAt(index){if(index<2)return 0;return GM_VOTING_SCHEDULE[Math.floor((index-2)/2)] ?? Infinity;}\\nfunction gmNominationIsOpen(index,now=Date.now()){return index<2 || now>=gmNominationOpenAt(index);}"
-          changed = False
-          if old_date in s:
-              s = s.replace(old_date, "", 1)
+          lines = s.splitlines(keepends=True)
+          filtered = [line for line in lines if "Date.UTC(2026,11,22,21,0,0)" not in line]
+          changed = len(filtered) != len(lines)
+          s = "".join(filtered)
+          old_at = "function gmNominationOpenAt(index){return GM_VOTING_SCHEDULE[Math.floor(index/2)] ?? Infinity;}"
+          new_at = "function gmNominationOpenAt(index){if(index<2)return 0;return GM_VOTING_SCHEDULE[Math.floor((index-2)/2)] ?? Infinity;}"
+          old_is = "function gmNominationIsOpen(index,now=Date.now()){return now>=gmNominationOpenAt(index);}"
+          new_is = "function gmNominationIsOpen(index,now=Date.now()){return index<2 || now>=gmNominationOpenAt(index);}"
+          if old_at in s:
+              s = s.replace(old_at, new_at, 1)
               changed = True
-          if old_fn in s:
-              s = s.replace(old_fn, new_fn, 1)
+          elif new_at not in s:
+              raise SystemExit("Expected nomination opening function was not found.")
+          if old_is in s:
+              s = s.replace(old_is, new_is, 1)
               changed = True
-          elif new_fn not in s:
-              raise SystemExit("Expected nomination schedule code was not found; refusing to alter the build.")
+          elif new_is not in s:
+              raise SystemExit("Expected nomination availability function was not found.")
           if "if(index<2)return 0" not in s or "return index<2 || now>=gmNominationOpenAt(index)" not in s:
               raise SystemExit("First-two-open verification failed.")
           if changed:
