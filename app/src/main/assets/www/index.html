@@ -380,7 +380,6 @@ function nomineePhotoMarkup(nominationIndex, nomineeName, variantIndex){
 }
 
 const GM_VOTING_SCHEDULE=[
-  Date.UTC(2026,11,22,21,0,0), // 23 Dec 00:00 Moscow: first two nominations
   Date.UTC(2026,11,24,7,0,0),
   Date.UTC(2026,11,25,7,0,0),
   Date.UTC(2026,11,26,7,0,0),
@@ -388,8 +387,8 @@ const GM_VOTING_SCHEDULE=[
   Date.UTC(2026,11,28,7,0,0),
   Date.UTC(2026,11,29,7,0,0)
 ];
-function gmNominationOpenAt(index){return GM_VOTING_SCHEDULE[Math.floor(index/2)] ?? Infinity;}
-function gmNominationIsOpen(index,now=Date.now()){return now>=gmNominationOpenAt(index);}
+function gmNominationOpenAt(index){if(index<2)return 0;return GM_VOTING_SCHEDULE[Math.floor((index-2)/2)] ?? Infinity;}
+function gmNominationIsOpen(index,now=Date.now()){return index<2 || now>=gmNominationOpenAt(index);}
 function gmCountdown(ms){let left=Math.max(0,ms-Date.now());let days=Math.floor(left/86400000);left%=86400000;let hours=Math.floor(left/3600000);left%=3600000;let mins=Math.floor(left/60000);let secs=Math.floor((left%60000)/1000);return (days?days+' дн. ':'')+[hours,mins,secs].map(v=>String(v).padStart(2,'0')).join(':');}
 function gmUpdateNominationLocks(){
   document.querySelectorAll('#nominationGrid .nom-card').forEach((card,i)=>{
