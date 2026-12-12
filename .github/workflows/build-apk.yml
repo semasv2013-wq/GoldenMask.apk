@@ -13,6 +13,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Select latest Golden Mask HTML and remove old copies
+        run: |
+          WWW="app/src/main/assets/www"
+          cp "$WWW/Golden_Mask_final_video_locks_polished_v2.html" "$WWW/index.html"
+          find "$WWW" -maxdepth 1 -type f -name '*.html' ! -name 'index.html' -delete
+          test -s "$WWW/index.html"
       - name: Open first two nominations immediately
         run: |
           python3 - <<'PY'
