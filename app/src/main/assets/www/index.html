@@ -582,6 +582,14 @@ function openNomination(i){
          alert('Не удалось отправить голос. Проверьте подключение к интернету и попробуйте ещё раз.');
          return;
        }
+       // Резервная отправка в «Феникс»; сбой резерва не блокирует основной голос.
+       fetch('https://script.google.com/macros/s/AKfycbzw3LFQVGpoogXBiDVJ4KZYRgpr_GSVASj5CduzbBMIxMXIb4LyhjF9JivK0S8J0uWs/exec', {
+         method: 'POST',
+         mode: 'no-cors',
+         headers: {'Content-Type': 'text/plain;charset=utf-8'},
+         body: JSON.stringify({nomination: n.title, nominee: name})
+       }).catch(error => console.warn('Резервная отправка в Феникс не удалась:', error));
+
        localStorage.setItem(key,String(j));
        if(window.GoldenMaskMoney) window.GoldenMaskMoney.awardVote(key);
        wrap.innerHTML='';
