@@ -16,7 +16,7 @@ jobs:
       - name: Select latest Golden Mask HTML and remove old copies
         run: |
           WWW="app/src/main/assets/www"
-          cp "$WWW/Golden_Mask_final_video_locks_polished_v2.html" "$WWW/index.html"
+          # Use the verified app/src/main/assets/www/index.html as the release source.
           find "$WWW" -maxdepth 1 -type f -name '*.html' ! -name 'index.html' -delete
           test -s "$WWW/index.html"
       - name: Open first two nominations immediately
