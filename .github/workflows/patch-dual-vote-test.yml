@@ -1,5 +1,8 @@
 name: Patch dual vote test
 on:
+  push:
+    branches:
+      - golden-mask-dual-vote-test
   workflow_dispatch:
 permissions:
   contents: write
