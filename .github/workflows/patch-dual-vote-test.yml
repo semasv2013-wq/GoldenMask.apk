@@ -1,0 +1,42 @@
+name: Patch dual vote test
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: golden-mask-dual-vote-test
+          fetch-depth: 0
+      - name: Add Phoenix backup vote request
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/src/main/assets/www/index.html")
+          s = p.read_text(encoding="utf-8")
+          marker = "       localStorage.setItem(key,String(j));"
+          patch = """       // Резервная отправка в «Феникс»; сбой резерва не блокирует основной голос.
+                 fetch('https://script.google.com/macros/s/AKfycbzw3LFQVGpoogXBiDVJ4KZYRgpr_GSVASj5CduzbBMIxMXIb4LyhjF9JivK0S8J0uWs/exec', {
+                   method: 'POST',
+                   mode: 'no-cors',
+                   headers: {'Content-Type': 'text/plain;charset=utf-8'},
+                   body: JSON.stringify({nomination: n.title, nominee: name})
+                 }).catch(error => console.warn('Резервная отправка в Феникс не удалась:', error));
+
+          """
+          if s.count(marker) != 1:
+              raise SystemExit(f"Expected exactly one insertion point, found {s.count(marker)}")
+          if "AKfycbzw3LFQVGpoogXBiDVJ4KZYRgpr_GSVASj5CduzbBMIxMXIb4LyhjF9JivK0S8J0uWs" in s:
+              raise SystemExit("Phoenix endpoint already present; refusing duplicate patch")
+          p.write_text(s.replace(marker, patch + marker), encoding="utf-8")
+          PY
+      - name: Commit test-branch patch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/src/main/assets/www/index.html
+          git commit -m "Add Phoenix backup vote endpoint (test branch)"
+          git push origin HEAD:golden-mask-dual-vote-test
